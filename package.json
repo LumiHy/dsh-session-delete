@@ -1,6 +1,6 @@
 {
   "name": "@local/dsh-session-delete",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "private": true,
   "description": "DSH-session delete: right-click a sidebar session to delete the conversation together with the junk files that conversation produced in its workspace (scripts, logs, temp outputs, unreferenced .md/.pdf, images). Delivered files are protected by default, and sessions can be locked so the host refuses to delete them.",
   "type": "module",

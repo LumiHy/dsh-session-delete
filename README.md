@@ -2,7 +2,7 @@
 
 删除侧栏里的一个会话，并**顺手删掉这次对话在工作区里制造出来的垃圾文件**（脚本、临时输出、导出、`.md` / 图片等），同时保护这次对话交付给你的成果文件。还能**锁定会话**，防止误删。
 
-> 版本 1.0.1 · Windows · 宿主端插件（`lib/index.js`）+ 界面端插件（`lib/client.js`）
+> 版本 1.0.2 · Windows · 宿主端插件（`lib/index.js`）+ 界面端插件（`lib/client.js`）
 > 插件页显示名取自 `locale/*.json` 的 `meta.title`（`DSH-session delete`）；包 id 仍为 `@local/dsh-session-delete`（npm 包名不能有空格/大写）。
 
 ---
@@ -48,7 +48,7 @@
 | git 跟踪的文件 | 在 git 仓库里被跟踪的文件不列出；**git 不可用时宁可不列**（该仓库内全部不出现在列表里） |
 | 隐藏路径 | 以 `.` 开头的文件或目录 |
 | `protectNames` | `package.json`、`package-lock.json`、`pnpm-lock.yaml`、`tsconfig.json`、`pyproject.toml`、`requirements.txt`、`Cargo.toml`、`go.mod`、`AGENTS.md`、`CLAUDE.md`（可在 `config.json` 改） |
-| 符号链接 | 不跟随、不删除 |
+| 符号链接 / 目录联接 | 不跟随、不删除：候选必须是工作区内的真实文件，路径上任何一层是符号链接或 junction 都跳过；删除前再按真实路径校验一次 |
 | 工作区之外 | 解析后不在该会话工作目录内的路径 |
 | 比会话更早 | 创建时间早于会话开始（留 90 秒宽限） |
 | 交付文件 | 见上节 |
@@ -79,7 +79,7 @@
 
 ### 方式 A：下载 Release 里的压缩包（推荐）
 
-1. 到 [Releases](../../releases) 下载最新一版的 `session-delete-plugin-1.0.1.zip`；
+1. 到 [Releases](../../releases) 下载最新一版的 `session-delete-plugin-1.0.2.zip`；
 2. 解压到任意目录，例如 `%USERPROFILE%\dsh-plugins\session-delete`（压缩包里顶层目录就叫 `session-delete`）；
 3. 在桌面版客户端的 profile 里登记这个 bundle。编辑 `%USERPROFILE%\.dsh\profiles\desktop\package.json`：
    - `dependencies` 加一行：
@@ -169,8 +169,10 @@ git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh
   delivered Office document, and files whose name is mentioned in the assistant's reply.
   They are shown in a separate block at the top with their own master checkbox.
 - **Hard protections**: git-tracked files (nothing is listed when git is unavailable), hidden
-  dot paths, `protectNames`, symlinks, files outside the workspace, files older than the
-  session, fork-inherited events, and a 300-candidate cap.
+  dot paths, `protectNames`, symlinks and NTFS junctions (a candidate must resolve to a real
+  file inside the workspace, no path segment below it may be a link, and the real path is
+  re-checked right before the file is deleted), files outside the workspace, files older than
+  the session, fork-inherited events, and a 300-candidate cap.
 - The host recomputes the plan on delete and removes only `confirmed ∩ plan` (the whitelist is
   candidates ∪ delivered). Live sessions are queued in `pending-deletions.json` and removed at
   the next start; an `api-session/removed` event drops the sidebar row immediately.
