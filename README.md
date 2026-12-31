@@ -2,7 +2,7 @@
 
 删除侧栏里的一个会话，并**顺手删掉这次对话在工作区里制造出来的垃圾文件**（脚本、临时输出、导出、`.md` / 图片等），同时保护这次对话交付给你的成果文件。还能**锁定会话**，防止误删。
 
-> 版本 1.0.0 · Windows · 宿主端插件（`lib/index.js`）+ 界面端插件（`lib/client.js`）
+> 版本 1.0.1 · Windows · 宿主端插件（`lib/index.js`）+ 界面端插件（`lib/client.js`）
 > 插件页显示名取自 `locale/*.json` 的 `meta.title`（`DSH-session delete`）；包 id 仍为 `@local/dsh-session-delete`（npm 包名不能有空格/大写）。
 
 ---
@@ -71,7 +71,7 @@
 
 - 状态持久化在插件目录的 `locked-sessions.json`；
 - 宿主端强制：删除接口直接回 `409 session-locked`（连文件都不碰），启动时的待删队列也会跳过并丢弃已锁定的会话 id，计划接口会返回 `locked: true`；
-- 界面端：右键菜单标签随状态变化，对话框与面板显示锁定提示。
+- 界面端：右键菜单标签随状态变化（**解锁会话（已锁定）** 一项显示为蓝色），已锁定的会话在侧栏会话名旁带一个**红色锁图标**，对话框与面板显示锁定提示。
 
 ---
 
@@ -79,7 +79,7 @@
 
 ### 方式 A：下载 Release 里的压缩包（推荐）
 
-1. 到 [Releases](../../releases) 下载最新一版的 `session-delete-plugin-1.0.0.zip`；
+1. 到 [Releases](../../releases) 下载最新一版的 `session-delete-plugin-1.0.1.zip`；
 2. 解压到任意目录，例如 `%USERPROFILE%\dsh-plugins\session-delete`（压缩包里顶层目录就叫 `session-delete`）；
 3. 在桌面版客户端的 profile 里登记这个 bundle。编辑 `%USERPROFILE%\.dsh\profiles\desktop\package.json`：
    - `dependencies` 加一行：
@@ -175,7 +175,8 @@ git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh
   candidates ∪ delivered). Live sessions are queued in `pending-deletions.json` and removed at
   the next start; an `api-session/removed` event drops the sidebar row immediately.
 - **Locking** is enforced by the host: `delete` answers `409 session-locked`, the startup
-  drain skips locked ids, and the dialog only offers cancel / unlock.
+  drain skips locked ids, and the dialog only offers cancel / unlock. Locked sessions show a
+  red padlock next to their name in the sidebar, and the *Unlock session (locked)* menu item is blue.
 
 ### Install
 
