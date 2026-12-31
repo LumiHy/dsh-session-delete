@@ -80,8 +80,8 @@
 ### 方式 A：解压 Release 压缩包 → 把文件夹绝对路径填进「添加插件」（推荐，离线可用）
 
 1. 到 [Releases](../../releases) 下载最新一版的 `session-delete-plugin-1.0.2.zip`；
-2. 解压到任意一个**固定位置**，例如 `D:\`，得到文件夹 `D:\session-delete`。压缩包顶层目录就叫 `session-delete`，打开它应直接看到 `package.json`、`lib\`、`cordis.patch.yml`、`tools\`——不要多套一层目录；
-3. 复制这个文件夹的完整路径（例如 `D:\session-delete`）；
+2. 解压到任意一个**固定位置**，例如 `D:\AI-Plugins\`，得到文件夹 `D:\AI-Plugins\session-delete`。压缩包顶层目录就叫 `session-delete`，打开它应直接看到 `package.json`、`lib\`、`cordis.patch.yml`、`tools\`——不要多套一层目录；
+3. 复制这个文件夹的完整路径（例如 `D:\AI-Plugins\session-delete`）；
 4. 客户端 **插件 → 添加插件**，把路径粘贴进输入框（安装源保持默认即可，本地路径不经过安装源），点 **安装**；
 5. 装完点 **立即启用**；客户端要求重启时照做；
 6. 验证：插件页列表里出现 **dsh-session delete**，侧栏会话右键菜单多出「删除会话并清理脚本…」与「锁定会话（禁止删除）」。
@@ -101,12 +101,12 @@
 
 ### 方式 C：手动登记 profile（兜底 / 排查用）
 
-对话框装不了（例如完全离线）时，先按方式 A 第 1、2 步解压到 `D:\session-delete`，然后：
+对话框装不了（例如完全离线）时，先按方式 A 第 1、2 步解压到 `D:\AI-Plugins\session-delete`，然后：
 
 1. 编辑 `%USERPROFILE%\.dsh\profiles\desktop\package.json`：
    - `dependencies` 里加一行（路径用正斜杠）：
      ```json
-     "@local/dsh-session-delete": "link:D:/session-delete"
+     "@local/dsh-session-delete": "link:D:/AI-Plugins/session-delete"
      ```
    - `dsh.profile.bundles` 数组里加一项：
      ```json
@@ -116,7 +116,7 @@
    ```powershell
    New-Item -ItemType Junction `
      -Path "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@local\dsh-session-delete" `
-     -Target "D:\session-delete"
+     -Target "D:\AI-Plugins\session-delete"
    ```
 3. 完全退出再启动客户端；插件页应出现 **dsh-session delete**；
 4. 验证路由已生效：对客户端监听的本地端口 POST `/session-delete/plan`（随便传一个不存在的 `sessionId`）应返回 `404 unknown-session`；返回 `405` 说明插件没被加载。
@@ -201,7 +201,7 @@ archive link, or the absolute path of a local folder. This plugin is **not publi
 enter a folder path or the repository address:
 
 - **A (recommended, works offline):** download the zip from [Releases](../../releases), extract it
-  to a fixed folder such as `D:\session-delete` (the zip's top-level folder is already
+  to a fixed folder such as `D:\AI-Plugins\session-delete` (the zip's top-level folder is already
   `session-delete`, holding `package.json`, `lib\`, `cordis.patch.yml` — don't nest it one level
   deeper), paste that folder's full absolute path into **Add plugin** (leave the install source as
   it is; local paths don't go through it), click **Install**, then **Enable now** and restart when
@@ -215,7 +215,7 @@ enter a folder path or the repository address:
   unreachable.
 - **C (manual profile, fallback):** extract as in A, then in
   `%USERPROFILE%\.dsh\profiles\desktop\package.json` add
-  `"@local/dsh-session-delete": "link:D:/session-delete"` to `dependencies` and
+  `"@local/dsh-session-delete": "link:D:/AI-Plugins/session-delete"` to `dependencies` and
   `"@local/dsh-session-delete"` to `dsh.profile.bundles`, create the junction
   `%USERPROFILE%\.dsh\profiles\desktop\node_modules\@local\dsh-session-delete` pointing at the
   extracted folder, then restart the client. `POST /session-delete/plan` on the local port answers
