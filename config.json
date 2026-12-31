@@ -1,0 +1,18 @@
+{
+  "deleteExtensions": [
+    ".py", ".pyw", ".ps1", ".psm1", ".bat", ".cmd", ".sh", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".jsx",
+    ".rb", ".pl", ".lua", ".vbs", ".ahk",
+    ".txt", ".log", ".tmp", ".temp", ".bak", ".old", ".orig", ".out", ".err",
+    ".csv", ".tsv", ".json", ".jsonl", ".html", ".htm", ".xml", ".yaml", ".yml", ".ini", ".cfg", ".conf",
+    ".png", ".jpg", ".jpeg", ".svg", ".gif", ".bmp", ".webp"
+  ],
+  "protectExtensions": [".pptx", ".ppt", ".docx", ".doc", ".xlsx", ".xls", ".pdf", ".md", ".markdown", ".rtf", ".epub"],
+  "protectNames": [
+    "package.json", "package-lock.json", "pnpm-lock.yaml", "tsconfig.json", "pyproject.toml",
+    "requirements.txt", "Cargo.toml", "go.mod", "AGENTS.md", "CLAUDE.md"
+  ],
+  "officeArchives": [".pptx", ".docx", ".xlsx", ".epub", ".odt", ".ods", ".odp"],
+  "maxCandidates": 300,
+  "scanMaxDepth": 8,
+  "scanMaxFiles": 20000
+}

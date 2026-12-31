@@ -1,0 +1,29 @@
+{
+  "name": "@local/dsh-session-delete",
+  "version": "1.0.0",
+  "private": true,
+  "description": "DSH-session delete: right-click a sidebar session to delete it, optionally together with the scripts that session itself created inside its workspace; sessions can be locked to prevent accidental deletion.",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./client": "./lib/client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib",
+    "locale",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "inject": [],
+      "platform": "web"
+    }
+  }
+}

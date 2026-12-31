@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "DSH-session delete",
+    "description": "Right-click a sidebar session to delete it, optionally together with the scripts that session itself created inside its workspace. Sessions can also be locked so they cannot be deleted by accident."
+  }
+}

@@ -1,0 +1,6 @@
+# session-delete bundle layer: mount the host half (lib/index.js) that serves
+# POST /session-delete/delete. The UI half ships through exports["./client"]
+# and is discovered from the package.json dsh.client declaration.
+- insert:
+    - id: session-delete
+      name: '@local/dsh-session-delete'
