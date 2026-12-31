@@ -77,37 +77,51 @@
 
 ## 二、安装
 
-### 方式 A：下载 Release 里的压缩包（推荐）
+### 方式 A：解压 Release 压缩包 → 把文件夹绝对路径填进「添加插件」（推荐，离线可用）
 
 1. 到 [Releases](../../releases) 下载最新一版的 `session-delete-plugin-1.0.2.zip`；
-2. 解压到任意目录，例如 `%USERPROFILE%\dsh-plugins\session-delete`（压缩包里顶层目录就叫 `session-delete`）；
-3. 在桌面版客户端的 profile 里登记这个 bundle。编辑 `%USERPROFILE%\.dsh\profiles\desktop\package.json`：
-   - `dependencies` 加一行：
+2. 解压到任意一个**固定位置**，例如 `D:\`，得到文件夹 `D:\session-delete`。压缩包顶层目录就叫 `session-delete`，打开它应直接看到 `package.json`、`lib\`、`cordis.patch.yml`、`tools\`——不要多套一层目录；
+3. 复制这个文件夹的完整路径（例如 `D:\session-delete`）；
+4. 客户端 **插件 → 添加插件**，把路径粘贴进输入框（安装源保持默认即可，本地路径不经过安装源），点 **安装**；
+5. 装完点 **立即启用**；客户端要求重启时照做；
+6. 验证：插件页列表里出现 **dsh-session delete**，侧栏会话右键菜单多出「删除会话并清理脚本…」与「锁定会话（禁止删除）」。
+
+> 解压出来的文件夹**就是**插件的安装位置（客户端用链接指向它）：装好后不要删除、移动或改名，否则插件会失效。
+> 升级：退出客户端 → 下载新 zip 解压覆盖到**同一个**文件夹 → 重新启动；或在插件页卸载后按上面步骤重新安装。
+
+### 方式 B：添加插件里填 GitHub 仓库地址
+
+本机能访问 GitHub（或已配代理）时可用：
+
+1. **插件 → 添加插件**，输入 `https://github.com/LumiHy/dsh-session-delete`（也接受 `github:LumiHy/dsh-session-delete`、`git+https://github.com/LumiHy/dsh-session-delete.git`、`git@github.com:LumiHy/dsh-session-delete.git`）；
+2. **安装** → **立即启用** → 需要时重启。
+
+> GitHub 地址和压缩包直链**不经过安装源**：「中国大陆镜像源」只代理 npm 注册表，帮不上忙；连不上 GitHub 时对话框会显示「无法访问 GitHub」或「连接 GitHub 超时」，此时改用方式 A。
+> 本插件**没有发布 npm 包**，所以在输入框里填包名（例如 `dsh-session-delete`）会提示查不到，别用这个方式。
+
+### 方式 C：手动登记 profile（兜底 / 排查用）
+
+对话框装不了（例如完全离线）时，先按方式 A 第 1、2 步解压到 `D:\session-delete`，然后：
+
+1. 编辑 `%USERPROFILE%\.dsh\profiles\desktop\package.json`：
+   - `dependencies` 里加一行（路径用正斜杠）：
      ```json
-     "@local/dsh-session-delete": "link:C:/Users/<你>/dsh-plugins/session-delete"
+     "@local/dsh-session-delete": "link:D:/session-delete"
      ```
-   - `agent.profile.bundles` 数组里加一项：
+   - `dsh.profile.bundles` 数组里加一项：
      ```json
      "@local/dsh-session-delete"
      ```
-4. 在 profile 的 `node_modules` 里建目录联接（junction，指向解压目录）：
+2. 在 profile 的 `node_modules\@local\` 下建目录联接（junction，指向解压目录）：
    ```powershell
    New-Item -ItemType Junction `
      -Path "$env:USERPROFILE\.dsh\profiles\desktop\node_modules\@local\dsh-session-delete" `
-     -Target "$env:USERPROFILE\dsh-plugins\session-delete"
+     -Target "D:\session-delete"
    ```
-5. 重启客户端应用（完全退出再启动）。可在客户端「插件」页确认标题显示为 **DSH-session delete**；
-6. 验证路由已生效：对应用监听的本地端口 POST `/session-delete/plan`（随便传一个不存在的 `sessionId`）应返回 `404 unknown-session`；返回 `405` 说明插件没被加载。
+3. 完全退出再启动客户端；插件页应出现 **dsh-session delete**；
+4. 验证路由已生效：对客户端监听的本地端口 POST `/session-delete/plan`（随便传一个不存在的 `sessionId`）应返回 `404 unknown-session`；返回 `405` 说明插件没被加载。
 
-> `tools/apply.ps1` 会自动重启应用并探测路由，但里面的应用目录/可执行文件名是作者本机的路径，**用之前请按你的安装位置修改 `$appDir` 和 `$exe`**。
-
-### 方式 B：直接克隆仓库
-
-```powershell
-git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh-plugins\session-delete"
-```
-
-然后照上面第 3–5 步登记即可。
+> `tools/apply.ps1` 是作者本机的「重启 + 探测路由」脚本，里面的 `$appDir` / `$exe` 需按你的安装位置修改。
 
 ### 配置
 
@@ -182,11 +196,31 @@ git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh
 
 ### Install
 
-Download the zip from [Releases](../../releases), extract it to
-`%USERPROFILE%\dsh-plugins\session-delete`, register `@local/dsh-session-delete` in
-`%USERPROFILE%\.dsh\profiles\desktop\package.json` (a `link:` dependency **and** an entry in
-`agent.profile.bundles`), create the junction under the profile's `node_modules\@local`, then
-restart the app. The plugin page should list it as **DSH-session delete**.
+The client's **Plugins → Add plugin** box accepts an npm package name, a Git/GitHub address, an
+archive link, or the absolute path of a local folder. This plugin is **not published to npm**, so
+enter a folder path or the repository address:
+
+- **A (recommended, works offline):** download the zip from [Releases](../../releases), extract it
+  to a fixed folder such as `D:\session-delete` (the zip's top-level folder is already
+  `session-delete`, holding `package.json`, `lib\`, `cordis.patch.yml` — don't nest it one level
+  deeper), paste that folder's full absolute path into **Add plugin** (leave the install source as
+  it is; local paths don't go through it), click **Install**, then **Enable now** and restart when
+  asked. The plugin page should list it as **dsh-session delete**. Keep the folder where it is —
+  the client links to it. To upgrade, exit the client, extract the new zip over the same folder,
+  and start again (or uninstall from the plugin page and reinstall).
+- **B (GitHub):** enter `https://github.com/LumiHy/dsh-session-delete` (also accepted:
+  `github:LumiHy/dsh-session-delete`, `git+https://github.com/LumiHy/dsh-session-delete.git`,
+  `git@github.com:LumiHy/dsh-session-delete.git`). GitHub addresses and archive links bypass the
+  install source — the mainland mirror only covers the npm registry — so use A when GitHub is
+  unreachable.
+- **C (manual profile, fallback):** extract as in A, then in
+  `%USERPROFILE%\.dsh\profiles\desktop\package.json` add
+  `"@local/dsh-session-delete": "link:D:/session-delete"` to `dependencies` and
+  `"@local/dsh-session-delete"` to `dsh.profile.bundles`, create the junction
+  `%USERPROFILE%\.dsh\profiles\desktop\node_modules\@local\dsh-session-delete` pointing at the
+  extracted folder, then restart the client. `POST /session-delete/plan` on the local port answers
+  `404 unknown-session` when the routes are live (`405` means the plugin was not loaded). The
+  bundled `tools/apply.ps1` is the author's restart-and-probe helper — edit its `$appDir` / `$exe`.
 
 ### Layout
 
