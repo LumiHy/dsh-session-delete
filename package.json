@@ -15,6 +15,7 @@
     "lib",
     "locale",
     "cordis.patch.yml",
+    "docs",
     "README.md"
   ],
   "dsh": {

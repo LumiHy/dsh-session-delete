@@ -17,6 +17,8 @@
 | **锁定会话（禁止删除）** / **解锁会话（已锁定）** | 切换锁定；锁定后宿主端直接拒绝删除该会话 |
 | 原有菜单项 | 不受影响 |
 
+![侧栏会话右键菜单：解锁会话（已锁定） / 删除会话](docs/menu.png)
+
 ### 删什么：本次对话自己的产出
 
 候选文件**只来自这个会话自己的记录**，工作区里的其它文件一概不看：
@@ -55,10 +57,13 @@
 
 ### 对话框
 
+![删除会话确认对话框：交付文件置顶、扩展名分组、逐项勾选](docs/dialog.png)
+
 - 顶部是**交付文件**区（默认不勾，表头全选可一键勾上）；下方按扩展名分组（`.py × 16 · 12 KB`），每组有表头复选框和「全选 / 全不选」；
-- 图片文件有**预览**按钮，任何文件都有**定位**按钮（在资源管理器里选中该文件）；
+- **每个文件行都有两个按钮**：**定位** 在资源管理器里选中该文件（`/session-delete/reveal`），图片还有 **预览** 直接在对话框里看缩略图（`/session-delete/preview`，仅限当前计划内的候选、≤ 8 MB）；
 - 底部三个按钮：`取消` / `仅删除会话` / `删除会话并清理选中文件（N）`；
 - 删除时宿主端**重新计算一遍计划**，只删除「确认文件 ∩ 当前计划」的交集，绝不会删除列表之外的东西；
+- 列表下方一行灰色小字是**跳过原因统计**（kept 10 delivered file(s)、skipped 38 (outsideWorkspace)、skipped 8 (hidden)、skipped 210 (missing)、skipped 1 (notNew)、skipped 25 (duplicate)），说明每个被排除的文件为什么没列出来；
 - 锁定状态下对话框只保留 `取消` 和 `解锁此会话`，并显示红色提示；
 - 会话如果在当前进程里正在运行，删除会**排队到下次启动**完成（`pending-deletions.json`），文件清理当场生效；删除成功后插件发出 `api-session/removed`，侧栏立即消失该行，无需刷新。
 
@@ -70,22 +75,7 @@
 
 ---
 
-## 二、创新点（为什么不是普通清理工具）
-
-1. **会话级归属，而不是目录扫描**：候选只追溯这个会话自己的记录，同一工作区里其他任务的成果从源头上就不会被碰到。
-2. **三路交付判定**：交付事件 + Office 内嵌资源哈希比对 + 回复文本提及，把"成果"和"垃圾"分开，交付默认不删。
-3. **活动突发窗口**：用时间线窗口补捉"脚本在 shell 中生成、没出现在工具参数里"的文件，同时把间隔 >30 分钟的操作分段，避免把别的时间段产物算进来。
-4. **Git 感知的保守策略**：git 仓库里受跟踪的文件一律不碰；git 不可用时整体放弃列举，宁可不删。
-5. **fork 继承前缀忽略**：fork 会话不会把父会话的历史产物算成自己的垃圾。
-6. **默认勾选垃圾、默认不勾交付**，交付区置顶且有表头全选——既防误删，也能一键连带把交付一起清掉。
-7. **锁放在宿主端**（不只是 UI 禁用）：绕过界面直接调接口也删不掉。
-8. **删除前重算计划**，只删确认交集，白名单严格是当前计划 ∪ 交付。
-9. **运行中会话延后删除** + 事件驱动即时移出侧栏（免刷新）。
-10. **只监听本地回环**的 HTTP 路由，做同源 fence 校验，方法限 POST。
-
----
-
-## 三、安装
+## 二、安装
 
 ### 方式 A：下载 Release 里的压缩包（推荐）
 
@@ -133,7 +123,7 @@ git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh
 
 ---
 
-## 四、路由（本地回环，POST，JSON）
+## 三、路由（本地回环，POST，JSON）
 
 | 路由 | 请求 | 说明 |
 | --- | --- | --- |
@@ -144,7 +134,7 @@ git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh
 | `/session-delete/lock` | `{ sessionId, locked?, title? }` | 锁定/解锁；省略 `locked` 表示切换；返回完整 `ids` |
 | `/session-delete/locks` | `{}` | 列出所有已锁定的会话 id |
 
-## 五、数据文件
+## 四、数据文件
 
 | 文件 | 位置 | 说明 |
 | --- | --- | --- |
@@ -152,7 +142,7 @@ git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh
 | `pending-deletions.json` | 插件目录 | 运行中会话的待删队列，应用下次启动时执行 |
 | `locked-sessions.json` | 插件目录 | 已锁定会话（`{ lockedAt, title }`） |
 
-## 六、已知限制
+## 五、已知限制
 
 - **工作区文件是永久删除**（`unlink`，不进回收站）；会话删除同样不可恢复。
 - 删除文件时只清掉本次会话自己的记录能追溯到的文件；如果该会话从未在日志里出现过某文件（例如纯在外部编辑器里生成的），它就列不出来。
@@ -173,6 +163,7 @@ git clone https://github.com/LumiHy/dsh-session-delete.git "$env:USERPROFILE\dsh
   from that session's own records: written/patch paths, path tokens in tool arguments, and
   files created inside its **activity bursts** (actions ≤30 min apart, ±60 s / +120 s grace).
   The workspace is never scanned for other tasks' files.
+- Every row in the dialog has **Reveal** (select the file in Explorer) and image rows also have **Preview** (thumbnail inside the dialog); a grey line under the list reports why files were skipped.
 - **Delivered files are kept by default**: anything presented via `present` /
   `deliverables/presented`, files whose content hash matches a resource embedded in a
   delivered Office document, and files whose name is mentioned in the assistant's reply.
@@ -198,4 +189,4 @@ restart the app. The plugin page should list it as **DSH-session delete**.
 
 `lib/index.js` host routes (`plan`, `delete`, `preview`, `reveal`, `lock`, `locks`),
 `lib/plan.js` planner, `lib/client.js` dialog, `locale/*.json` display title/description,
-`config.json` policy, `tools/apply.ps1` restart + probe helper.
+`config.json` policy, `docs/*.png` screenshots, `tools/apply.ps1` restart + probe helper.
