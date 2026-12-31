@@ -2,7 +2,7 @@
   "name": "@local/dsh-session-delete",
   "version": "1.0.0",
   "private": true,
-  "description": "DSH-session delete: right-click a sidebar session to delete it, optionally together with the scripts that session itself created inside its workspace; sessions can be locked to prevent accidental deletion.",
+  "description": "DSH-session delete: right-click a sidebar session to delete the conversation together with the junk files that conversation produced in its workspace (scripts, logs, temp outputs, unreferenced .md/.pdf, images). Delivered files are protected by default, and sessions can be locked so the host refuses to delete them.",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
